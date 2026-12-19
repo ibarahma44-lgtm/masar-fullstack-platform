@@ -1,0 +1,152 @@
+// Masar data model.
+// SQLite in development; switch the provider to "postgresql" (and the driver adapter) for production.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  TALENT
+  ORGANIZATION
+}
+
+enum Availability {
+  OPEN
+  LIMITED
+  UNAVAILABLE
+}
+
+enum OpportunityType {
+  JOB
+  INTERNSHIP
+  FREELANCE
+  OPEN_CALL
+}
+
+enum OpportunityStatus {
+  OPEN
+  CLOSED
+}
+
+enum ApplicationStatus {
+  PENDING
+  SHORTLISTED
+  ACCEPTED
+  DECLINED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  talent       TalentProfile?
+  organization OrganizationProfile?
+}
+
+model TalentProfile {
+  id              String       @id @default(cuid())
+  userId          String       @unique
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug            String       @unique
+  headline        String       @default("")
+  bio             String       @default("")
+  discipline      String       @default("")
+  /// Comma-separated list (SQLite has no scalar lists).
+  skills          String       @default("")
+  city            String       @default("")
+  country         String       @default("")
+  remote          Boolean      @default(false)
+  availability    Availability @default(OPEN)
+  yearsExperience Int          @default(0)
+  website         String       @default("")
+  onboarded       Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  works        Work[]
+  applications Application[]
+
+  @@index([discipline])
+  @@index([city])
+}
+
+model OrganizationProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug      String   @unique
+  name      String
+  industry  String   @default("")
+  about     String   @default("")
+  city      String   @default("")
+  country   String   @default("")
+  size      String   @default("")
+  website   String   @default("")
+  onboarded Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  opportunities Opportunity[]
+}
+
+/// A portfolio piece published by a talent.
+model Work {
+  id          String        @id @default(cuid())
+  talentId    String
+  talent      TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  category    String
+  year        Int
+  link        String        @default("")
+  createdAt   DateTime      @default(now())
+
+  @@index([talentId])
+}
+
+model Opportunity {
+  id             String            @id @default(cuid())
+  organizationId String
+  organization   OrganizationProfile @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  type           OpportunityType
+  discipline     String
+  description    String
+  requirements   String            @default("")
+  city           String            @default("")
+  remote         Boolean           @default(false)
+  compensation   String            @default("")
+  deadline       DateTime?
+  status         OpportunityStatus @default(OPEN)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  applications Application[]
+
+  @@index([status, createdAt])
+  @@index([discipline])
+}
+
+model Application {
+  id            String            @id @default(cuid())
+  opportunityId String
+  opportunity   Opportunity       @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  talentId      String
+  talent        TalentProfile     @relation(fields: [talentId], references: [id], onDelete: Cascade)
+  message       String
+  status        ApplicationStatus @default(PENDING)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([opportunityId, talentId])
+  @@index([talentId])
+}
