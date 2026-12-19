@@ -2,6 +2,8 @@
 
 **Masar** (مسار, "path") is a full-stack web platform that connects creative talents (illustrators, designers, photographers, writers, performers…) with organizations offering jobs, internships, freelance work and open calls.
 
+**Live demo: <https://masar-eight-alpha.vercel.app>** (log in with one of the [demo accounts](#demo-accounts)).
+
 It has three role-based experiences:
 
 - **Visitors** browse and search talents and opportunities.
@@ -33,7 +35,8 @@ It has three role-based experiences:
 | Framework | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions, Route Handlers) |
 | UI | React 19, TypeScript, Tailwind CSS 4 |
 | Backend | Node.js runtime: Server Actions for mutations, Route Handlers for the REST API |
-| Database | PostgreSQL with Prisma ORM 7 (driver adapter `@prisma/adapter-pg`) |
+| Database | PostgreSQL (Neon) with Prisma ORM 7 (driver adapter `@prisma/adapter-pg`) |
+| Hosting | Vercel; migrations run on every deploy (`vercel-build`) |
 | Auth | Email and password with bcrypt hashing; stateless sessions in signed, HTTP-only JWT cookies (`jose`) |
 | Validation | Zod schemas shared by every form and action |
 
