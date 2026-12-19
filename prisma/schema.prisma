@@ -1,5 +1,4 @@
-// Masar data model.
-// SQLite in development; switch the provider to "postgresql" (and the driver adapter) for production.
+// Masar data model (PostgreSQL).
 
 generator client {
   provider = "prisma-client"
@@ -7,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 enum Role {
@@ -60,7 +59,7 @@ model TalentProfile {
   headline        String       @default("")
   bio             String       @default("")
   discipline      String       @default("")
-  /// Comma-separated list (SQLite has no scalar lists).
+  /// Comma-separated list, kept as text so it is easy to search with ILIKE.
   skills          String       @default("")
   city            String       @default("")
   country         String       @default("")

@@ -33,7 +33,7 @@ It has three role-based experiences:
 | Framework | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions, Route Handlers) |
 | UI | React 19, TypeScript, Tailwind CSS 4 |
 | Backend | Node.js runtime: Server Actions for mutations, Route Handlers for the REST API |
-| Database | Prisma ORM 7 with SQLite (swappable to PostgreSQL) |
+| Database | PostgreSQL with Prisma ORM 7 (driver adapter `@prisma/adapter-pg`) |
 | Auth | Email and password with bcrypt hashing; stateless sessions in signed, HTTP-only JWT cookies (`jose`) |
 | Validation | Zod schemas shared by every form and action |
 
@@ -41,7 +41,7 @@ It has three role-based experiences:
 
 ```
 Browser ──► proxy.ts (optimistic cookie check for /dashboard, /onboarding)
-        ──► Server Components ──► lib/queries.ts ──► Prisma ──► SQLite
+        ──► Server Components ──► lib/queries.ts ──► Prisma ──► PostgreSQL
         ──► Server Actions (actions/*) ──► lib/dal.ts (auth + role checks) ──► Prisma
         ──► Route Handlers (app/api/*) ──► lib/queries.ts
 ```
@@ -56,14 +56,15 @@ Security decisions:
 
 ## Getting started
 
-Requirements: **Node.js 20+**.
+Requirements: **Node.js 20+** and a PostgreSQL database. For local development, `npx prisma dev` starts one for you.
 
 ```bash
 git clone https://github.com/ibarahma44-lgtm/masar-fullstack-platform.git
 cd masar-fullstack-platform
 npm install
-cp .env.example .env       # then set SESSION_SECRET to a long random string
-npm run setup              # create the database, generate the client, load demo data
+npx prisma dev --name masar --detach   # local PostgreSQL; prints its DATABASE_URL
+cp .env.example .env                  # set DATABASE_URL and a long random SESSION_SECRET
+npm run setup                         # apply migrations, generate the client, load demo data
 npm run dev
 ```
 
@@ -156,7 +157,7 @@ User 1─1 TalentProfile 1─* Work
 - Email notifications when an application status changes
 - Saved searches and bookmarks
 - Arabic and Italian interface (i18n with RTL support)
-- PostgreSQL and deployment to Vercel
+- Automated tests (Vitest and Playwright)
 
 ## Author
 

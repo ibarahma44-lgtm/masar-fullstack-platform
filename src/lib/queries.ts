@@ -3,6 +3,9 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { PAGE_SIZE } from "@/lib/constants";
 
+/** Case-insensitive substring match (ILIKE in PostgreSQL). */
+const ci = (value: string) => ({ contains: value, mode: "insensitive" as const });
+
 export type TalentFilters = {
   q?: string;
   discipline?: string;
@@ -17,18 +20,17 @@ export async function searchTalents(f: TalentFilters) {
   const and: Prisma.TalentProfileWhereInput[] = [];
 
   if (f.q) {
-    // SQLite LIKE is case-insensitive for ASCII, so `contains` gives a simple full-text-ish search.
     and.push({
       OR: [
-        { user: { name: { contains: f.q } } },
-        { headline: { contains: f.q } },
-        { skills: { contains: f.q } },
-        { bio: { contains: f.q } },
+        { user: { name: ci(f.q) } },
+        { headline: ci(f.q) },
+        { skills: ci(f.q) },
+        { bio: ci(f.q) },
       ],
     });
   }
   if (f.discipline) and.push({ discipline: f.discipline });
-  if (f.city) and.push({ city: { contains: f.city } });
+  if (f.city) and.push({ city: ci(f.city) });
   if (f.availability === "OPEN" || f.availability === "LIMITED") and.push({ availability: f.availability });
   if (f.remote) and.push({ remote: true });
   if (and.length) where.AND = and;
@@ -74,16 +76,16 @@ export async function searchOpportunities(f: OpportunityFilters) {
   if (f.q) {
     and.push({
       OR: [
-        { title: { contains: f.q } },
-        { description: { contains: f.q } },
-        { organization: { name: { contains: f.q } } },
+        { title: ci(f.q) },
+        { description: ci(f.q) },
+        { organization: { name: ci(f.q) } },
       ],
     });
   }
   const type = TYPES.find((t) => t === f.type);
   if (type) and.push({ type });
   if (f.discipline) and.push({ discipline: f.discipline });
-  if (f.city) and.push({ city: { contains: f.city } });
+  if (f.city) and.push({ city: ci(f.city) });
   if (f.remote) and.push({ remote: true });
   if (and.length) where.AND = and;
 
